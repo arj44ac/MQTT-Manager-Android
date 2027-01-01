@@ -246,7 +246,7 @@ class MainActivity : ComponentActivity() {
                             MqttInputField("Host o IP", host) { host = it }
                             MqttInputField("Porta", port) { port = it }
                             MqttInputField("Username", user) { user = it }
-                            OutlinedTextMqttInputField(value = password, onValueChange = { password = it }, label = { Text("Password (non salvata)") }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = password, onValueChange = { password = it }, label = { Text("Password (non salvata)") }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
                             Text("Client ID univoco generato a ogni connessione")
                             Row {
                                 Button(onClick = {
@@ -303,5 +303,5 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun MqttInputField(label: String, value: String, minLines: Int = 1, onChange: (String) -> Unit) {
-    OutlinedTextMqttInputField(value = value, onValueChange = onChange, label = { Text(label) }, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), minLines = minLines)
+    OutlinedTextField(value = value, onValueChange = onChange, label = { Text(label) }, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), minLines = minLines)
 }
