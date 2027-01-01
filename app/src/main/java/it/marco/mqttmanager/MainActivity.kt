@@ -118,7 +118,7 @@ class MainActivity : ComponentActivity() {
                     Spacer(Modifier.height(8.dp))
                     when (page) {
                         0 -> {
-                            Field("Cerca topic", search) { search = it }
+                            MqttInputField("Cerca topic", search) { search = it }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Button(onClick = { latest.clear(); expanded.clear() }) { Text("Svuota albero") }
                                 Spacer(Modifier.width(8.dp)); Text("${latest.size} topic")
@@ -162,7 +162,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         1 -> {
-                            Field("Filtra topic o payload", search) { search = it }
+                            MqttInputField("Filtra topic o payload", search) { search = it }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Button(onClick = { messages.clear() }) { Text("Pulisci monitor") }
                                 Spacer(Modifier.width(8.dp)); Text("${messages.size} messaggi")
@@ -184,15 +184,15 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         2 -> Column(Modifier.verticalScroll(rememberScrollState())) {
-                            Field("Topic", topic) { topic = it }
+                            MqttInputField("Topic", topic) { topic = it }
                             Row { TextButton(onClick = { copy(topic) }) { Text("Copia topic") }; TextButton(onClick = { newFilter = topic; page = 3 }) { Text("Crea filtro") } }
-                            Field("Payload", payload, minLines = 4) { payload = it }
+                            MqttInputField("Payload", payload, minLines = 4) { payload = it }
                             Row { TextButton(onClick = { copy(payload) }) { Text("Copia payload") }; TextButton(onClick = { payload = "" }) { Text("Svuota") } }
                             Text("QoS")
                             Row { (0..2).forEach { n -> FilterChip(selected = qos == n, onClick = { qos = n }, label = { Text("$n") }); Spacer(Modifier.width(8.dp)) } }
                             Row(verticalAlignment = Alignment.CenterVertically) { Text("Retain"); Spacer(Modifier.width(8.dp)); Switch(checked = retain, onCheckedChange = { retain = it }) }
                             Button(onClick = { confirm = true }, enabled = client?.isConnected == true && topic.isNotBlank()) { Text("PUBBLICA (con conferma)") }
-                            Field("Nome preset", presetName) { presetName = it }
+                            MqttInputField("Nome preset", presetName) { presetName = it }
                             Button(onClick = {
                                 if (presetName.isNotBlank() && topic.isNotBlank()) {
                                     presets.add(Preset(presetName, topic, payload, qos, retain)); savePresets(); info = "Preset salvato"
@@ -200,7 +200,7 @@ class MainActivity : ComponentActivity() {
                             }) { Text("Salva publish predefinito") }
                         }
                         3 -> Column {
-                            Field("Filtro subscribe (# e +)", newFilter) { newFilter = it }
+                            MqttInputField("Filtro subscribe (# e +)", newFilter) { newFilter = it }
                             Button(onClick = {
                                 val f = newFilter.trim()
                                 if (f.isNotEmpty() && !filters.contains(f)) { filters.add(f); saveFilters() }
@@ -243,10 +243,10 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         5 -> Column(Modifier.verticalScroll(rememberScrollState())) {
-                            Field("Host o IP", host) { host = it }
-                            Field("Porta", port) { port = it }
-                            Field("Username", user) { user = it }
-                            OutlinedTextField(value = password, onValueChange = { password = it }, label = { Text("Password (non salvata)") }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                            MqttInputField("Host o IP", host) { host = it }
+                            MqttInputField("Porta", port) { port = it }
+                            MqttInputField("Username", user) { user = it }
+                            OutlinedTextMqttInputField(value = password, onValueChange = { password = it }, label = { Text("Password (non salvata)") }, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
                             Text("Client ID univoco generato a ogni connessione")
                             Row {
                                 Button(onClick = {
@@ -302,12 +302,6 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Field(label: String, value: String, minLines: Int = 1, onChange: (String) -> Unit) {
-    OutlinedTextField(value = value, onValueChange = onChange, label = { Text(label) }, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), minLines = minLines)
-}
-
-}
-
-@Composable private fun Field(label:String,value:String,minLines:Int=1,onChange:(String)->Unit) {
-    OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},modifier=Modifier.fillMaxWidth().padding(vertical=3.dp),minLines=minLines)
+private fun MqttInputField(label: String, value: String, minLines: Int = 1, onChange: (String) -> Unit) {
+    OutlinedTextMqttInputField(value = value, onValueChange = onChange, label = { Text(label) }, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), minLines = minLines)
 }
